@@ -83,7 +83,7 @@ The default shell is zsh, which does not split an unquoted variable such as `g="
 - **"pull"** or **"pull all"**: pull webroot, every initialized submodule, every site repo present locally, and `sveltia-cms`.
 - **"pull [name]"**: pull only that repo (root, submodule, or site repo).
 
-`git pull` in webroot updates the submodule commits webroot records, but not the files checked out in each submodule. Update the submodules separately, each on its `main` branch:
+The script's first line, `git pull --ff-only`, pulls webroot itself. That updates the submodule commits webroot records, but not the files checked out in each submodule, so the loop after it updates each submodule separately on its default branch (origin's HEAD on GitHub, `main` for all of them now). The last loop pulls the site repos and `sveltia-cms`:
 
 ```bash
 git pull --ff-only
@@ -93,20 +93,23 @@ for p in $(git config -f .gitmodules --get-regexp "^submodule\..*\.path$" | awk 
   [ -z "$(git -C "$p" status --porcelain)" ] || { echo "$p: uncommitted changes, skipped"; continue; }
   start=$(git -C "$p" rev-parse --short HEAD)
   git -C "$p" fetch -q origin || { echo "$p: fetch failed"; continue; }
+  git -C "$p" remote set-head origin -a >/dev/null 2>&1
+  def=$(git -C "$p" symbolic-ref --short -q refs/remotes/origin/HEAD); def=${def#origin/}; def=${def:-main}
   branch=$(git -C "$p" symbolic-ref --short -q HEAD)
   if [ -z "$branch" ]; then
-    git -C "$p" merge-base --is-ancestor HEAD origin/main || { echo "$p: detached HEAD has commits not on origin/main, skipped"; continue; }
-    git -C "$p" checkout -q main
-  elif [ "$branch" != main ]; then
+    git -C "$p" merge-base --is-ancestor HEAD origin/$def || { echo "$p: detached HEAD has commits not on origin/$def, skipped"; continue; }
+    git -C "$p" checkout -q $def
+  elif [ "$branch" != "$def" ]; then
     echo "$p: on branch $branch, skipped"; continue
   fi
-  git -C "$p" merge --ff-only -q origin/main || { echo "$p: cannot fast-forward, see Version Conflicts"; continue; }
+  git -C "$p" merge --ff-only -q origin/$def || { echo "$p: cannot fast-forward, see Version Conflicts"; continue; }
   end=$(git -C "$p" rev-parse --short HEAD)
   [ "$start" != "$end" ] && echo "$p: $start -> $end ($(git -C "$p" rev-list --count $start..$end) commits)"
 done
 for p in $(git config -f .siterepos --get-regexp "\.path$" | awk "{print \$2}") sveltia-cms; do
   [ -d "$p/.git" ] && { git -C "$p" pull --ff-only -q && echo "$p: pulled" || echo "$p: pull failed, see Version Conflicts"; }
-done'
+done
+true'
 git status --short
 ```
 
