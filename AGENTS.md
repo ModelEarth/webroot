@@ -153,9 +153,9 @@ These steps apply to every repo: webroot, submodules and site repos. Follow them
 - Only commit or push when the user explicitly asks.
 - **CRITICAL**: always pull the repo being pushed before pushing, to get the latest changes and avoid conflicts. If the pull can't fast-forward, follow Version Conflicts above.
 - **Account**: pushes go out as whichever account is active in `gh` (`gh api user`). Before pushing, check `gh auth status`; if the active account is `componentcore`, switch to `ModelEarth` first with `gh auth switch --user ModelEarth`, since `componentcore/webroot` does not exist. After the commit/push completes, switch back with `gh auth switch --user componentcore` so it remains the default active account between requests. For any other active account, check push access first (see Contributors Without Push Access below); if it lacks access and a logged-in account has it, switch to that account, then switch back to the previously active account after the push.
-- **Push scope**: "push [repo]" pushes ONLY that repository. Don't use `git add .` or stage unrelated changes.
-  - "push localsite" → push only localsite submodule changes
-  - "push engine" → push only engine submodule changes
+- **Push scope**: "push [repo]" pushes that repository, plus webroot's updated submodule pointer for it (so webroot records the new commit), unless asked not to update the webroot. Don't use `git add .` or stage unrelated changes: commit only that pointer in webroot.
+  - "push localsite" → push localsite submodule changes, then commit and push the updated localsite pointer in webroot
+  - "push engine" → push engine submodule changes, then commit and push the updated engine pointer in webroot
   - "push" or "push all" → commit and push each changed submodule (on its `main` branch, not a detached HEAD), then commit and push webroot with the updated submodule pointers, plus changed site repo forks
 
 Quick commands:
