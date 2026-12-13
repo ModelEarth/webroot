@@ -1,6 +1,3 @@
-[siterepo "project"]
-	path = project
-	url = https://github.com/ModelEarth/project
 [siterepo "community"]
 	path = community
 	url = https://github.com/ModelEarth/community

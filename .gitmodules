@@ -68,6 +68,9 @@
 [submodule "profile"]
 	path = profile
 	url = https://github.com/ModelEarth/profile
+[submodule "project"]
+	path = project
+	url = https://github.com/ModelEarth/project
 [submodule "projects"]
 	path = projects
 	url = https://github.com/ModelEarth/projects
